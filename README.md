@@ -22,6 +22,15 @@ The owner verified the Railway application on 16 December 2026. The GitHub
 repository is private. Reviewer access and the required 5-10 minute Loom
 walkthrough remain unconfirmed.
 
+## Third-party notices
+
+The [browser dependency notices](THIRD_PARTY_NOTICES.md) contain the upstream
+copyright and licence texts for the packages bundled with Waycast. Vite copies
+this file to `/assets/third-party-notices.txt` for the dashboard footer and
+WhiteNoise. Keep it with distributed builds. Recheck the emitted modules,
+versions and upstream notices when dependencies change. Map and weather
+credits remain separate. These notices do not license Waycast itself.
+
 ## Architecture
 
 - React, Material UI and React Leaflet render the planner, route comparison

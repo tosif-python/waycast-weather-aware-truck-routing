@@ -22,6 +22,11 @@ def check():
         assert response.status_code == 200 and response["Content-Type"] != "text/html"
         assert response["Referrer-Policy"] == "strict-origin-when-cross-origin"
         response.close()
+    notices = client.get("/assets/third-party-notices.txt", secure=True)
+    assert notices.status_code == 200 and notices["Content-Type"].startswith("text/plain")
+    body = b"".join(notices.streaming_content)
+    assert b"react-leaflet 5.0.0" in body and b"@react-leaflet/core 3.0.0" in body
+    assert body.count(b"Hippocratic License Version Number: 2.1") == 2
     assert client.get("/api/health/", secure=True).json() == {"status": "ok"}
     assert client.get("/api/missing/", secure=True).status_code == 404
     assert client.post("/api/routes/plan/", {}, content_type="application/json", secure=True,

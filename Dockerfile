@@ -3,6 +3,7 @@ WORKDIR /ui
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --include=dev
 COPY frontend/ ./
+COPY THIRD_PARTY_NOTICES.md /THIRD_PARTY_NOTICES.md
 RUN npm run build
 
 FROM python:3.12-slim-bookworm

@@ -28,3 +28,13 @@ __pycache__/
 .npmrc
 *.log
 *.log.*
+id_rsa
+id_ed25519
+*.p12
+*.pfx
+*.jks
+*.keystore
+credentials.json
+secrets.json
+.envrc
+.netrc

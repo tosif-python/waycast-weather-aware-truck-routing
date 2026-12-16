@@ -1,4 +1,5 @@
 **
+!THIRD_PARTY_NOTICES.md
 !frontend/
 frontend/**
 !frontend/package.json
