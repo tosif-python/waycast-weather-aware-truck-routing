@@ -13,10 +13,14 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
+from django.conf import settings
 from django.core.cache import cache
+
+from config.security import Window
 
 log = logging.getLogger("providers.http")
 MAX_BYTES = 8_000_000
+_budgets = {"tomtom": Window(), "open_meteo": Window()}
 
 
 def _operation(url):
@@ -120,6 +124,9 @@ def get_json(provider, url, params, ttl):
     # Keep the exact truck, departure and alternative parameters on every try.
     delays = (1, 3) if operation == "routing" else (.25,)
     for attempt in range(len(delays) + 1):
+        limits = getattr(settings, "PROVIDER_LIMITS", {}).get(provider)
+        if limits and not _budgets[provider].admit(*limits):
+            raise ProviderError(provider + "_rate_limited", 429)
         started = time.monotonic()
         stage, status = "connect_or_headers", None
         try:

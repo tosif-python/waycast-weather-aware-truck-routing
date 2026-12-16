@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: waycast
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: >-
+      python -m pip install -r backend/requirements-production.txt &&
+      python -m pip check &&
+      env -u TOMTOM_API_KEY -u DJANGO_SECRET_KEY npm --prefix frontend ci --include=dev &&
+      env -u TOMTOM_API_KEY -u DJANGO_SECRET_KEY npm --prefix frontend run build &&
+      python backend/manage.py check --deploy &&
+      python backend/smoke_production.py
+    startCommand: >-
+      python backend/manage.py migrate --noinput &&
+      cd backend && gunicorn --config gunicorn.conf.py config.wsgi:application
+    healthCheckPath: /api/health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: NODE_VERSION
+        value: "26.13.1"
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.production
+      - key: DJANGO_TRUST_PROXY
+        value: "1"
+      - key: DJANGO_ALLOWED_HOSTS
+        sync: false
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: TOMTOM_API_KEY
+        sync: false

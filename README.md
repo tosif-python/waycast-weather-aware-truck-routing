@@ -63,7 +63,7 @@ HTTP 200 with `{"status":"ok"}`. Click **Plan Routes** to submit the form.
 .env.example lists backend process variables. Django does not load .env automatically.
 Django generates a temporary local secret when DJANGO_SECRET_KEY is absent.
 Keep TOMTOM_API_KEY server-side. Never use a VITE_ variable for secrets.
-The supplied settings use DEBUG=False and allow loopback hosts only.
+Local settings use DEBUG=False and allow loopback hosts only.
 
 ## Risk engine
 
@@ -447,29 +447,74 @@ Popup **Arrival-time forecast** values stay tied to the trip ETA.
    is expected. Confirm the fallback by temporarily blocking only the Stadia
    tile host in browser DevTools, then unblock it and reselect Terrain.
 
+## Single-origin production preparation
 
-## Deployment readiness
+[render.yaml](render.yaml) defines one Python web service with automatic
+deployments off. Applying a Blueprint can create a service. This repository
+has only been prepared locally. No hosting entitlement or public URL is implied.
 
-This repository targets a local assessment. A successful Vite build does not
-make the local server configuration suitable for public use.
+- The build installs [Linux dependencies](backend/requirements-production.txt),
+  checks consistency, runs npm ci with the lockfile and builds React without
+  the two backend secrets in the npm environment. Django serves the uncached
+  index at / and WhiteNoise serves /assets/ directly from frontend/dist/assets.
+  Vite emits the assets, so collectstatic is unnecessary. Missing API paths
+  remain 404. The same relative /api/ URLs work without cross-origin access.
+- Set DJANGO_SETTINGS_MODULE=config.production. Provide TOMTOM_API_KEY as a
+  private environment value and a stable random DJANGO_SECRET_KEY of at least
+  50 characters (generated once by the Blueprint). DJANGO_ALLOWED_HOSTS must
+  list exact comma-separated hostnames including the assigned Render hostname
+  and any custom health-check domain. No schemes, wildcards or ports.
+- Enable DJANGO_TRUST_PROXY=1 only behind an edge that replaces untrusted
+  X-Forwarded-Proto headers. Verify this and HTTPS redirects before public use.
+  Forwarded host headers are not trusted. HSTS lasts one hour on the current
+  host. Django warnings W005 and W021 remain visible until subdomain coverage
+  and preload suitability are established. Do not enable preload by default.
+- The startup command migrates SQLite, then starts Gunicorn on PORT. SQLite
+  is ephemeral and no trip history is required. One worker shares four threads,
+  process-local cache and rolling quota limits. No persistent database needed
+  for this demo. Revisit storage and shared counters before scaling.
+- Planning is anonymous, JSON-only and uses no cookie credentials. Standard
+  Django CSRF middleware is enabled. DRF anonymous views do not require a
+  CSRF token. A separate guard rejects foreign Origin and cross-site browser
+  requests. Headerless API clients remain supported. Add authentication and
+  revisit CSRF before adding session-backed actions.
+- Demo limits across all visitors are 6 planning POSTs/minute and 100/day.
+  Actual upstream attempts including retries are limited to 20/minute and
+  200/day for TomTom, 40/minute and 500/day for Open-Meteo. Cache hits skip
+  upstream counts. Limits return 429 and reset on worker restart. Provider
+  billing units can differ from HTTP counts. Configure durable edge controls
+  and account quotas before broader use. Gunicorn access logs are disabled.
+  Keep platform request logs free of secrets and disable debug logging.
+- Register Stadia domains and verify Origin/Referer, Satellite entitlement,
+  TomTom rights and forecast usage terms. The referrer policy is
+  strict-origin-when-cross-origin. Weather attribution links to Open-Meteo
+  and CC BY 4.0. No hosted provider test has been performed.
 
-1. Serve `frontend/dist` over HTTPS. Route same-origin `/api/` to a production
-   WSGI or ASGI service. Configure its entry point, request limits, timeouts,
-   rate limits and access controls. The current endpoint is unauthenticated.
-   A browser cancellation cannot guarantee that upstream quota is saved.
-2. Inject `TOMTOM_API_KEY` and a stable, high-entropy `DJANGO_SECRET_KEY` into
-   the backend only. Fail startup if either is absent in production. Configure
-   exact public hosts, trusted proxy headers and HTTPS redirects. Keep debug
-   disabled. Review security, clickjacking and CSRF middleware, secure cookies,
-   HSTS and privacy-safe logging. Run `python backend/manage.py check --deploy`
-   against production settings and resolve findings using the
-   [Django checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/).
-3. Register the actual site domains with Stadia Maps. Verify browser Origin
-   and Referer headers with a policy such as strict-origin-when-cross-origin.
-   Confirm that the account includes Alidade Satellite and sufficient tile
-   credits before enabling public access. Verify attribution and fallback
-   on the final domain. Local access does not prove hosted authorization.
-4. Confirm TomTom and Open-Meteo usage rights, quotas, data attribution and
-   retention terms for the intended use. Budget for sequential forecast
-   batches and independent per-worker caches. Review dependency advisories
-   and repeat the live checks before release.
+### Local production checks
+
+After building the frontend, in a dedicated PowerShell window at the project
+root run the following. The temporary random values are for offline checks
+only. Close this window afterwards. No provider call is made.
+
+~~~powershell
+.\.venv\Scripts\python.exe -m pip install whitenoise==6.12.0
+$env:DJANGO_SETTINGS_MODULE = 'config.production'
+$env:DJANGO_ALLOWED_HOSTS = 'localhost,127.0.0.1'
+$env:DJANGO_SECRET_KEY = .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(54))"
+$env:TOMTOM_API_KEY = [guid]::NewGuid().ToString('N')
+.\.venv\Scripts\python.exe backend/manage.py check --deploy
+.\.venv\Scripts\python.exe backend/smoke_production.py
+~~~
+
+### Verification status (16 December 2026)
+
+WhiteNoise 6.12.0 passed the local production smoke check after a fresh Vite
+build. All 212 backend and 45 frontend tests passed. A separate in-process
+WSGI check compared the served index, four JavaScript files and two CSS
+files byte for byte with the build. Health returned 200 with JSON. Invalid
+planning input returned 400 and a foreign browser origin returned 403.
+No external provider calls were made in this check.
+
+Deployment checks reported W005 and W021 as described above. Linux Gunicorn
+startup, Render TLS termination and forwarding, hosted live trips and provider
+permissions including Satellite remain unverified. See the [work log](WORK_LOG.md).

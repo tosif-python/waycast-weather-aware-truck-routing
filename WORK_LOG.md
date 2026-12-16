@@ -398,3 +398,47 @@ stopping in-progress server work. No load test or hosted browser test.
 Reserve 5 minutes for audit and documentation, approximately 23:04 to 23:09
 PKT. Accounted total 150 minutes excluding unlogged manual time. No purchase,
 publication or deployment.
+
+## Production preparation | 16 December 2026
+Prepared a single-origin Render Blueprint, production settings and WSGI,
+Gunicorn, WhiteNoise assets, host and origin checks, HTTPS, secure cookies,
+sanitized logging, shared rolling request limits and upstream attempt budgets.
+Kept SQLite and the approved dashboard. Added weather attribution only.
+No risk, recommendation, map mode or forecast algorithm changes.
+
+Pytest 212 passed (199 previous plus 13 security/configuration cases).
+Frontend 45 passed. Vite built successfully. Local Django check clean.
+Production check exited 0 with W005 and W021. HSTS applies to this host only
+for one hour pending domain review. No warning suppression.
+PyPI failed with Windows socket error 10013. WhiteNoise was unavailable,
+so the full smoke check stopped at import. A separate in-process WSGI run
+omitted only WhiteNoise and returned 200 for the dashboard and health, 400
+for invalid same-origin JSON fields and 404 for a missing API path. All six
+asset references existed on disk. No live provider data requested or replaced.
+Full static serving, clean Linux install, Gunicorn, Render proxy headers,
+hosted attribution and service rights including Satellite remain pending.
+Local counters reset on restart and are shared across demo visitors.
+No purchase, commit, push, deployment or publication.
+
+Reserve 7 minutes (11:57-12:04 PKT) for implementation and verification.
+Prior recorded 150 minutes plus 7 gives 157 minutes. The separate morning
+readiness review and any unlogged manual time still need to be deducted.
+
+## WhiteNoise verification | 16 December 2026
+
+WhiteNoise 6.12.0 was installed in the project environment by the owner.
+This resolves the earlier local static-serving blocker. Pip check was clean.
+Pytest passed 212 tests, Node passed 45 and the Vite production build passed.
+The complete backend/smoke_production.py check passed without middleware changes.
+An additional direct WSGI run used production settings, temporary offline
+credentials and simulated proxy headers. The index and six assets matched
+the build byte for byte with correct MIME types. Health returned 200 JSON.
+Wrong methods returned 405, invalid planning input 400, foreign origin 403,
+unknown API and asset paths 404, HTTP 301 and an invalid host 400.
+HSTS, frame protection and referrer headers were present on successful responses.
+Deployment warnings W005 and W021 remain. No live provider calls, hosted TLS,
+Linux Gunicorn or licence verification. No original PDF was available in the
+workspace for an independent comparison. Scope followed the session requirements.
+Reserve two minutes for this check and documentation (12:05-12:07 PKT).
+Accounted total 159 minutes, excluding the separate readiness review and
+unlogged manual work. No commit, push, deployment or purchase.

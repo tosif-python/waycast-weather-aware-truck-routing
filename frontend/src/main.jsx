@@ -101,7 +101,9 @@ function App() {
         <RouteMap plan={plan} active={active} choose={choose} />
         {!busy && <Comparison plan={plan} active={active} choose={choose} />}
       </div>
-      <footer>Assessment prototype · Risk estimates are not validated for driving decisions.</footer>
+      <footer>Assessment prototype · Risk estimates are not validated for driving decisions.
+        {' '}Weather by <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Units converted, corridor values interpolated.
+      </footer>
     </main>
   </ThemeProvider>
 }

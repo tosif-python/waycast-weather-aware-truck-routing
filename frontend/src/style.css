@@ -161,6 +161,7 @@ p, .reason, .warning { font-size: 13px; color: var(--muted); }
   .pick .line { width: 14px; }
 }
 footer { padding: 9px 0; color: var(--muted); font-size: 12px; }
+footer a { color: var(--accent); }
 
 @media (max-width: 1190px) {
   .wrap { width: calc(100% - 24px); }
