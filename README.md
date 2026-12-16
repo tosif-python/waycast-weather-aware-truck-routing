@@ -5,6 +5,23 @@ Spotter AI assessment prototype. Do not use for driving decisions.
 Waycast compares up to three distinct truck routes using arrival-time forecasts
 and cargo weight. The interactive forecast is a separate view of the corridor.
 
+[Open Waycast](https://waycast-production.up.railway.app/) |
+[Health endpoint](https://waycast-production.up.railway.app/api/health/)
+
+## Assessment scope and submission
+
+Enter two locations, a local departure, cargo in pounds and a 10, 25 or
+50 mile interval. Compare up to three genuine truck routes and inspect
+ETA-based weather, risk mileage and the recommendation. The independent
+0-48 hour timeline shows corridor wind, rainfall and snowfall forecasts.
+The risk tables and sampling assumptions below describe the rules supplied
+in the assessment session. The original PDF was unavailable for an independent
+comparison.
+
+The owner verified the Railway application on 16 December 2026. The GitHub
+repository is private. Reviewer access and the required 5-10 minute Loom
+walkthrough remain unconfirmed.
+
 ## Architecture
 
 - React, Material UI and React Leaflet render the planner, route comparison
@@ -477,14 +494,13 @@ sets X-Forwarded-Proto to https. With the probe hostname allowed, only the
 exact health path skips Django's HTTPS redirect on allowed hosts.
 Verify public HTTPS, health, static files and live planning after deployment.
 Register the public hostname with Stadia and verify Satellite rights separately.
-Local checks passed with simulated Railway headers. Docker image build and
-hosted startup remain unverified.
+The owner resolved an initial startup failure by removing the custom start
+command. Keep this override empty so the Dockerfile starts the service.
 
 ## Render alternative and shared production settings
 
 [render.yaml](render.yaml) defines one Python web service with automatic
-deployments off. Applying a Blueprint can create a service. This repository
-has only been prepared locally. No hosting entitlement or public URL is implied.
+deployments off. Applying a Blueprint can create a service. Render is an untested alternative.
 
 - The build installs [Linux dependencies](backend/requirements-production.txt),
   checks consistency, runs npm ci with the lockfile and builds React without
@@ -521,7 +537,7 @@ has only been prepared locally. No hosting entitlement or public URL is implied.
 - Register Stadia domains and verify Origin/Referer, Satellite entitlement,
   TomTom rights and forecast usage terms. The referrer policy is
   strict-origin-when-cross-origin. Weather attribution links to Open-Meteo
-  and CC BY 4.0. No hosted provider test has been performed.
+  and CC BY 4.0. The hosted results below apply to Railway.
 
 ### Local production checks
 
@@ -539,15 +555,46 @@ $env:TOMTOM_API_KEY = [guid]::NewGuid().ToString('N')
 .\.venv\Scripts\python.exe backend/smoke_production.py
 ~~~
 
-### Verification status (16 December 2026)
+## Final QA | 16 December 2026
 
-WhiteNoise 6.12.0 passed the local production smoke check after a fresh Vite
-build. All 212 backend and 45 frontend tests passed. A separate in-process
-WSGI check compared the served index, four JavaScript files and two CSS
-files byte for byte with the build. Health returned 200 with JSON. Invalid
-planning input returned 400 and a foreign browser origin returned 403.
-No external provider calls were made in this check.
+### Local checks
 
-Deployment checks reported W005 and W021 as described above. Linux Gunicorn
-startup, Render TLS termination and forwarding, hosted live trips and provider
-permissions including Satellite remain unverified. See the [work log](WORK_LOG.md).
+Both runs passed 216 backend and 45 frontend tests (261 per run). These
+include two new checks for identical geocoded endpoints. The Vite build,
+Python dependency check and production WhiteNoise smoke passed, including
+six asset references, health, invalid POST and missing API route. Deployment
+checks reported W005 and W021. See the HSTS rationale above and the
+[work log](WORK_LOG.md) for commands and timing.
+
+### Owner's manual browser verification on Railway (16 December 2026)
+
+The owner visually inspected the responsive dashboard at 320 px, 400 px,
+768 px, 1024 px and desktop widths. The owner also verified Tab navigation
+and visible keyboard focus, then confirmed that the existing Fit Routes
+control brought the planned routes back into view after panning away.
+
+The dashboard loaded and health returned {"status":"ok"}. Dallas to Houston
+returned three routes with 33/33 forecast locations covered. Denver to Grand
+Junction returned three with 45/45 covered. The owner checked route comparison,
+distance, duration, ETA, risk, recommendation, selection, a Moderate checkpoint
+and its arrival forecast, all three basemaps, all weather layers and
+the 0-48 hour timeline. Stadia domain
+authentication and authorized trial access resolved the Satellite upgrade notice.
+
+### Availability and verification limits
+
+Railway uses limited trial resources. The owner reports that the Stadia Maps
+Professional trial expires on **30 December 2026**. Satellite imagery may
+become unavailable afterwards. Provider availability, licence eligibility,
+quotas, weather conditions and route alternatives can change. Review access
+before demonstrating the application.
+
+No live provider calls were repeated in final QA. Docker and Podman were
+unavailable locally. Headless Chrome returned no layout data at 320 px.
+The automated browser run stopped before 400 px, 768 px, 1024 px and desktop
+widths. It produced no keyboard, visual or network trace results. The owner's
+manual checks are separate from the 261 automated tests in each run.
+
+Recorded assessment time is 164 minutes of 960, including a three-minute
+final QA allocation. The separate readiness review and unlogged manual work
+including hosting and recording must also be counted.

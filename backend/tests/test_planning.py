@@ -44,6 +44,16 @@ def post(client, **changes):
     return response
 
 
+@pytest.mark.parametrize("destination", ["A", "Alias for A"])
+def test_same_geocoded_point_stops_before_routing(client, monkeypatch, destination):
+    point = tomtom.geocode("A")
+    monkeypatch.setattr(tomtom, "geocode", lambda address: point)
+    monkeypatch.setattr(tomtom, "routes", lambda *_: pytest.fail("Unexpected routing request"))
+    response = post(client, destination=destination)
+    assert response.status_code == 422
+    assert response.json() == {"error": "same_location"}
+
+
 def test_real_adapters_mock_payloads(client):
     response = post(client)
     assert response.status_code == 200

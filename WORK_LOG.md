@@ -456,3 +456,64 @@ permissions remain unverified. No original PDF was present for independent
 comparison. No deployment, purchase, commit or push.
 Reserve two minutes (12:44-12:46 PKT). Accounted total 161 minutes excluding
 the separate morning review and unlogged manual work.
+
+## Final assessment QA | 16 December 2026
+
+Baseline fcdf12f on main, 64 tracked files, three commits, local origin/main
+ahead/behind 0/0. No fetch. Private GitHub reviewer permission and the 5-10
+minute Loom remain pending. No PDF found in the project. Independent PDF
+comparison was unavailable. Audit used the supplied session requirements.
+
+Only test_planning.py and documentation changed. The existing same_location
+guard had no direct API regression. Two synthetic test cases verify 422 before
+truck routing for identical input and different labels resolving to one point.
+No runtime defect demonstrated or product code changed.
+
+| Local command or probe | Result |
+| --- | --- |
+| python -m pip check | Exit 0, no broken requirements |
+| npm.cmd --prefix frontend run build | Exit 0, Vite 311 ms |
+| python -m pytest -q --tb=short, run 1 | Exit 0, 216 passed, 1.06 s |
+| npm.cmd --prefix frontend test, run 1 | Exit 0, 45 passed, 899.904 ms |
+| python -m pytest -q --tb=short, run 2 | Exit 0, 216 passed, 0.95 s |
+| npm.cmd --prefix frontend test, run 2 | Exit 0, 45 passed, 836.5315 ms |
+| python backend/manage.py check | Exit 0, zero issues |
+| python backend/manage.py check --deploy | Exit 0, W005 and W021. Host-only HSTS, no subdomain commitment or preload without domain review |
+| python backend/smoke_production.py | Exit 0, genuine WhiteNoise, dashboard, six asset references, health 200, invalid request 400 and missing path 404. Offline secrets, production settings and Railway host list |
+| Docker and Podman command discovery | Neither available. No local Linux container build or startup |
+| Isolated headless Chrome, local build | Browser exit 2147483651 at 320 px without measurements. Aborted width sweep before 400, 768, 1024 and 1440. No screenshots or keyboard pass claimed |
+
+Source and suite review covered input, swap handler, DST and UTC, cargo, truck
+queries and alternatives, geometry, progress and ETA, hourly unit conversions,
+risk thresholds and load boundaries, unknown and blocked coverage, weighted
+miles, deterministic ranking, transport failures, quotas and logging.
+Reviewed selection, markers, popup fields, cards, keyboard labels, responsive
+rules, layer credits, canvas scheduling and prefetched frames. Fit increments
+only reset. View recalculates the viewport from memoized bounds. Active route,
+checkpoint visibility and mounted forecast state remain intact. No planning
+or weather fetch in this path. Tiles may reload. No browser network trace.
+Reviewed production secrets, hosts, proxy, origin guards, headers, PORT,
+Docker allowlist and Render alternative. Render was not launched.
+
+### Owner's manual browser verification | 16 December 2026
+
+The owner visually inspected the layout at 320 px, 400 px, 768 px, 1024 px
+and desktop widths, verified Tab navigation and visible keyboard focus,
+and confirmed that the existing Fit Routes control restored the planned
+routes to view after panning away. These manual checks are separate from
+the two 261-test runs. The headless browser limitations above still apply.
+
+Owner evidence (not repeated by local automation) at
+https://waycast-production.up.railway.app and /api/health/ includes online
+Railway service after clearing the custom start command, dashboard and health
+JSON, three routes each for Dallas-Houston (33/33) and Denver-Grand Junction
+(45/45), route metrics and recommendation, Moderate arrival popup, selection,
+Terrain/Satellite/Dark, Wind/Rain/Snow and timeline. Stadia domain authentication and authorized Professional
+trial resolved the imagery notice. Trial expires 30 December 2026. Satellite
+may lapse. Railway trial resources, quotas, licensing, availability and
+weather vary. No fresh live requests, commit, push, purchase or deployment.
+
+Reserve 13:42-13:45 PKT, three minutes. Recorded 161 + 3 = 164 minutes.
+796 minutes remain before deducting the separate readiness review and any
+unlogged manual setup, hosted QA and recording time.
+Credential pattern scan returned zero matches across 64 tracked files and seven build assets. This cannot prove absence of arbitrary secrets. Both git diff --check and git diff --cached --check exited 0. Git noted Windows line-ending conversion only.
