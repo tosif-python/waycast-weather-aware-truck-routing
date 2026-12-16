@@ -56,6 +56,26 @@ def test_no_implicit_proxy(env, monkeypatch):
     assert "SECURE_PROXY_SSL_HEADER" not in runpy.run_module("config.production")
 
 
+def test_railway_probe_and_public_proxy(browser, settings, monkeypatch):
+    monkeypatch.setenv("DJANGO_ALLOWED_HOSTS", "example.up.railway.app,healthcheck.railway.app")
+    config = runpy.run_module("config.production")
+    settings.ALLOWED_HOSTS = config["ALLOWED_HOSTS"]
+    settings.SECURE_REDIRECT_EXEMPT = config["SECURE_REDIRECT_EXEMPT"]
+    probe = browser.get("/api/health/", HTTP_HOST="healthcheck.railway.app")
+    assert probe.status_code == 200 and probe.json() == {"status": "ok"}
+    public = {"HTTP_HOST": "example.up.railway.app"}
+    assert browser.get("/api/routes/plan/", **public).status_code == 301
+    assert browser.get("/api/health/", HTTP_HOST="other.up.railway.app").status_code == 400
+    assert browser.get("/api/health/", HTTP_X_FORWARDED_PROTO="https", **public).status_code == 200
+
+
+def test_dynamic_port(monkeypatch):
+    from pathlib import Path
+    monkeypatch.setenv("PORT", "43219")
+    config = runpy.run_path(str(Path(__file__).resolve().parents[1] / "gunicorn.conf.py"))
+    assert config["bind"] == "0.0.0.0:43219"
+
+
 def test_browser_and_quota(browser):
     def post(**headers):
         return browser.post("/api/routes/plan/", {}, secure=True,

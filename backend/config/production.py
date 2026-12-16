@@ -40,6 +40,9 @@ MIDDLEWARE = [
     "config.security.PlanningGuard",
 ]
 SECURE_SSL_REDIRECT = True
+if "healthcheck.railway.app" in ALLOWED_HOSTS:
+    # Railway probes the container directly and requires 200 instead of a redirect.
+    SECURE_REDIRECT_EXEMPT = [r"^api/health/$"]
 # Enable only behind a TLS terminator which replaces client-supplied protocol headers.
 if os.environ.get("DJANGO_TRUST_PROXY") == "1":
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

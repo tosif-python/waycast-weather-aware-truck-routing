@@ -442,3 +442,17 @@ workspace for an independent comparison. Scope followed the session requirements
 Reserve two minutes for this check and documentation (12:05-12:07 PKT).
 Accounted total 159 minutes, excluding the separate readiness review and
 unlogged manual work. No commit, push, deployment or purchase.
+
+## Railway preparation | 16 December 2026
+Added a root multi-stage Dockerfile and allowlisted build context. Kept Render
+as an alternative. The production redirect exception is scoped to the exact
+health path when the Railway probe hostname is configured. No UI, provider,
+risk or recommendation changes. Added dynamic port and proxy/probe tests.
+214 backend and 45 frontend tests passed. Vite build and real WhiteNoise WSGI
+smoke passed with six assets and offline configuration. Deployment checks
+reported W005 and W021. Docker and Podman were unavailable, so Linux image
+build, Gunicorn startup, actual Railway headers, hosted trips and provider
+permissions remain unverified. No original PDF was present for independent
+comparison. No deployment, purchase, commit or push.
+Reserve two minutes (12:44-12:46 PKT). Accounted total 161 minutes excluding
+the separate morning review and unlogged manual work.

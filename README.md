@@ -447,7 +447,40 @@ Popup **Arrival-time forecast** values stay tied to the trip ETA.
    is expected. Confirm the fallback by temporarily blocking only the Stadia
    tile host in browser DevTools, then unblock it and reselect Terrain.
 
-## Single-origin production preparation
+## Railway single-service deployment
+
+After approval, create one service from the repository root with the
+[Dockerfile builder](https://docs.railway.com/builds/dockerfiles). Leave build,
+start and pre-deploy overrides empty. Use one replica. Generate a public domain
+under Networking and target the automatically assigned port. Set the HTTP
+[health check](https://docs.railway.com/deployments/healthchecks) to
+`/api/health/` including the trailing slash. Keep automatic deployments off
+until release approval.
+
+| Runtime variable | Value |
+| --- | --- |
+| DJANGO_SECRET_KEY | Stable private random value of at least 50 characters |
+| TOMTOM_API_KEY | Private key with Geocoding and Routing access |
+| DJANGO_ALLOWED_HOSTS | Exact generated public hostname followed by `,healthcheck.railway.app` |
+| DJANGO_TRUST_PROXY | `1` behind the Railway HTTPS edge |
+
+Use the actual [RAILWAY_PUBLIC_DOMAIN](https://docs.railway.com/variables/reference)
+value without a scheme, path, port or wildcard. Update the allowlist if the
+domain changes. Railway assigns PORT. Gunicorn binds to 0.0.0.0 on that port.
+The image sets DJANGO_SETTINGS_MODULE=config.production. Supply secrets only
+in service variables, never in Docker build arguments or Vite variables.
+
+The Node stage builds React. Only dist is copied into the Python runtime.
+Startup migrates ephemeral SQLite and starts Gunicorn as a non-root user.
+WhiteNoise serves the same-origin assets. The [Railway edge](https://docs.railway.com/networking/public-networking/specs-and-limits)
+sets X-Forwarded-Proto to https. With the probe hostname allowed, only the
+exact health path skips Django's HTTPS redirect on allowed hosts.
+Verify public HTTPS, health, static files and live planning after deployment.
+Register the public hostname with Stadia and verify Satellite rights separately.
+Local checks passed with simulated Railway headers. Docker image build and
+hosted startup remain unverified.
+
+## Render alternative and shared production settings
 
 [render.yaml](render.yaml) defines one Python web service with automatic
 deployments off. Applying a Blueprint can create a service. This repository
