@@ -19,8 +19,8 @@ in the assessment session. The original PDF was unavailable for an independent
 comparison.
 
 The owner verified the Railway application on 16 December 2026. The GitHub
-repository is private. Reviewer access and the required 5-10 minute Loom
-walkthrough remain unconfirmed.
+repository is public for assessment review. The required 5-10 minute Loom
+walkthrough and final submission remain pending.
 
 ## Third-party notices
 
